@@ -54,9 +54,30 @@ namespace ProcessingModule
         /// <summary>
         /// Acquisitor thread logic.
         /// </summary>
-		private void Acquisition_DoWork()
-		{
-            //TO DO: IMPLEMENT
+        private void Acquisition_DoWork()
+        {
+            while (true)
+            {
+                acquisitionTrigger.WaitOne();
+
+                foreach (IConfigItem configItem in configuration.GetConfigurationItems())
+                {
+                    configItem.SecondsPassedSinceLastPoll++;
+
+                    if (configItem.SecondsPassedSinceLastPoll >= configItem.AcquisitionInterval)
+                    {
+                        configItem.SecondsPassedSinceLastPoll = 0;
+
+                        processingManager.ExecuteReadCommand(
+                            configItem,
+                            configuration.GetTransactionId(),
+                            configuration.UnitAddress,
+                            configItem.StartAddress,
+                            configItem.NumberOfRegisters
+                        );
+                    }
+                }
+            }
         }
 
         #endregion Private Methods
